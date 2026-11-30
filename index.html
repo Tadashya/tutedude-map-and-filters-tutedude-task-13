@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Records</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #667085;
+      --primary: #4659d9;
+      --surface: #ffffff;
+      --background: #f4f6fb;
+      --border: #e7eaf2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--background);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 52px 0 64px; }
+    .eyebrow { color: var(--primary); font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
+    h1 { margin: 10px 0 8px; font-size: clamp(30px, 5vw, 42px); letter-spacing: -1.2px; }
+    .intro { margin: 0; color: var(--muted); line-height: 1.6; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 30px 0 18px; }
+    .search-wrap { position: relative; flex: 1; max-width: 520px; }
+    .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #8790a5; font-size: 18px; }
+    #searchInput {
+      width: 100%; height: 48px; padding: 0 16px 0 44px; border: 1px solid var(--border);
+      border-radius: 12px; outline: none; background: var(--surface); color: var(--ink); font-size: 15px;
+      box-shadow: 0 2px 8px rgba(20, 30, 60, .03);
+    }
+    #searchInput:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(70, 89, 217, .12); }
+    .count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .student-card {
+      position: relative; overflow: hidden; padding: 22px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 5px 18px rgba(24, 36, 70, .045);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .student-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(24, 36, 70, .09); }
+    .card-top { display: flex; align-items: center; gap: 13px; margin-bottom: 19px; }
+    .avatar {
+      display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 14px;
+      color: #fff; background: linear-gradient(135deg, #6879ef, #4652bd); font-weight: 700; font-size: 16px;
+    }
+    .student-card h2 { margin: 0 0 4px; font-size: 17px; }
+    .student-class { color: var(--muted); font-size: 13px; }
+    .marks-row { display: flex; align-items: baseline; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--border); }
+    .field-label { color: var(--muted); font-size: 13px; }
+    .marks { color: var(--primary); font-size: 21px; font-weight: 700; }
+    .address { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); color: #4c566b; font-size: 13px; line-height: 1.5; }
+    .address span:first-child { flex: 0 0 auto; }
+    .empty { grid-column: 1 / -1; padding: 48px 20px; border: 1px dashed #cbd1df; border-radius: 16px; text-align: center; color: var(--muted); background: #fff; }
+    footer { margin-top: 28px; color: #8a92a5; font-size: 12px; text-align: center; }
+    @media (max-width: 850px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) {
+      .page { width: min(100% - 28px, 460px); padding-top: 34px; }
+      .toolbar { align-items: stretch; flex-direction: column; gap: 10px; }
+      .search-wrap { max-width: none; }
+      .count { text-align: right; }
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="eyebrow">Academic directory</div>
+      <h1>Student Records</h1>
+      <p class="intro">Browse student details and search records by name.</p>
+    </header>
+
+    <section class="toolbar" aria-label="Search student records">
+      <label class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search students by name..." autocomplete="off" aria-label="Search students by name">
+      </label>
+      <div class="count" id="resultCount" aria-live="polite"></div>
+    </section>
+
+    <section class="cards" id="studentCards" aria-live="polite"></section>
+    <footer>Student Records • Sample data for assignment demonstration</footer>
+  </main>
+
+  <script>
+    // Array of student objects. Replace these sample entries with your own records if needed.
+    const students = [
+      { name: "Aarav Sharma", marks: 92, class: "10-A", address: "Bhubaneswar, Odisha" },
+      { name: "Priya Das", marks: 88, class: "10-B", address: "Cuttack, Odisha" },
+      { name: "Rohan Patel", marks: 76, class: "9-A", address: "Puri, Odisha" },
+      { name: "Ananya Mishra", marks: 95, class: "10-A", address: "Sambalpur, Odisha" },
+      { name: "Kabir Singh", marks: 81, class: "9-B", address: "Rourkela, Odisha" },
+      { name: "Meera Nayak", marks: 89, class: "10-C", address: "Berhampur, Odisha" },
+      { name: "Ishaan Roy", marks: 73, class: "9-A", address: "Balasore, Odisha" },
+      { name: "Sana Khan", marks: 97, class: "10-B", address: "Bhubaneswar, Odisha" },
+      { name: "Aditya Behera", marks: 84, class: "9-C", address: "Jagatsinghpur, Odisha" }
+    ];
+
+    const cardsContainer = document.getElementById("studentCards");
+    const searchInput = document.getElementById("searchInput");
+    const resultCount = document.getElementById("resultCount");
+
+    // Use map() to create a card for each student record.
+    function renderStudents(records) {
+      resultCount.textContent = `${records.length} student${records.length === 1 ? "" : "s"} found`;
+      if (records.length === 0) {
+        cardsContainer.innerHTML = '<div class="empty">No students found. Try another name.</div>';
+        return;
+      }
+
+      cardsContainer.innerHTML = records.map(student => {
+        const initials = student.name.split(" ").map(part => part[0]).slice(0, 2).join("").toUpperCase();
+        return `
+          <article class="student-card">
+            <div class="card-top">
+              <div class="avatar" aria-hidden="true">${initials}</div>
+              <div>
+                <h2>${escapeHTML(student.name)}</h2>
+                <div class="student-class">Class ${escapeHTML(student.class)}</div>
+              </div>
+            </div>
+            <div class="marks-row">
+              <span class="field-label">Marks</span>
+              <span class="marks">${Number(student.marks)}<span style="font-size:13px;font-weight:500;color:#8790a5"> / 100</span></span>
+            </div>
+            <div class="address"><span aria-hidden="true">⌖</span><span>${escapeHTML(student.address)}</span></div>
+          </article>`;
+      }).join("");
+    }
+
+    // Escape text before inserting student values into HTML.
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    // Use filter() to update the cards as the user types.
+    searchInput.addEventListener("input", event => {
+      const searchText = event.target.value.trim().toLowerCase();
+      const filteredStudents = students.filter(student =>
+        student.name.toLowerCase().includes(searchText)
+      );
+      renderStudents(filteredStudents);
+    });
+
+    renderStudents(students);
+  </script>
+</body>
+</html>
